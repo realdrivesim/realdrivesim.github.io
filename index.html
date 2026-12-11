@@ -3,888 +3,1173 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>RealDriveSim</title>
-  <link rel="icon" type="image/png" href="data/realdrivesim_icon.png">
-  <!-- Font Awesome for icons -->
-  <link
-    rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
-    integrity="sha512-pjwXQ5PisB+QgxkfwL+9M8EDJycz2B+Q0j0sZ9KFIrUd0bkWtwPWKSGr+JXw5hCv9y6EeWG3jDaZP3pv86+xKg=="
-    crossorigin="anonymous"
-    referrerpolicy="no-referrer"
-  />
+  <title>RealDriveSim: A Realistic Multi-Modal Multi-Task Synthetic Dataset for Autonomous Driving</title>
+  <meta name="description" content="RealDriveSim is a realistic multi-modal synthetic dataset for autonomous driving with camera and LiDAR data and fine-grained annotations for up to 64 classes. Published at IEEE IV 2025." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="RealDriveSim: A Realistic Multi-Modal Multi-Task Synthetic Dataset for Autonomous Driving" />
+  <meta property="og:description" content="Camera and LiDAR synthetic driving data with dense annotations for segmentation, detection, depth, flow, and tracking." />
+  <meta property="og:url" content="https://realdrivesim.github.io/" />
+  <meta property="og:image" content="https://realdrivesim.github.io/data/social-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="RealDriveSim: a sensor-equipped car with the dataset title" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://realdrivesim.github.io/data/social-preview.jpg" />
+  <meta name="theme-color" content="#0a0e14" />
+  <link rel="icon" type="image/svg+xml" href="data/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="data/favicon-32.png">
+  <link rel="apple-touch-icon" href="data/apple-touch-icon.png">
   <style>
-
-    body {
-      margin: 0;
-      font-family: Helvetica, Arial, sans-serif;
-      background-color: #fff;
-      color: #000;
-    }
-
-    .tab-container {
-      display: flex;
-      justify-content: center;
-      margin-top: 40px;
-    }
-    .tab-button {
-      background-color: #f1f1f1;
-      border: 1px solid #ccc;
-      border-radius: 4px 4px 0 0;
-      padding: 10px 20px;
-      cursor: pointer;
-      margin-right: 2px;
-    }
-    .tab-button.active {
-      background-color: #fff;
-      border-bottom: none;
-      font-weight: bold;
-    }
-    .tab-content {
-      display: none;
-      padding: 30px 20px;
-      border: 1px solid #ccc;
-      border-top: none;
-      max-width: 1000px;
-      margin: 0 auto;
-      background-color: #fff;
-    }
-    .tab-content.active {
-      display: block;
-    }
-
-   .hero {
-   position: relative;
-   width: 100%;
-   aspect-ratio: 16 / 9; /* Maintain aspect ratio */
-   overflow: hidden;
-   }
-
-  .hero video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  z-index: 0;
+  :root {
+    --night: #0a0e14;
+    --night-2: #121823;
+    --ink: #151b26;
+    --body: #3b4454;
+    --muted: #667085;
+    --canvas: #f4f6f8;
+    --surface: #ffffff;
+    --line: #dde2e8;
+    --line-soft: #edf0f3;
+    --signal: #c5ff4a;
+    --signal-ink: #47700a;
+    --signal-wash: #f3fadf;
+    --blue: #2853c4;
+    --blue-wash: #eef3ff;
+    --ok: #2f8f46;
+    --no: #c2596a;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(21, 27, 38, 0.04), 0 12px 32px rgba(21, 27, 38, 0.07);
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, "Liberation Mono", Menlo, monospace;
+    --wrap: 1140px;
   }
 
-  .hero-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  text-align: center;
-  color: white;
-  text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
-  z-index: 2;
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
   }
 
-    .hero-text h1 {
-      font-size: 2.5em;
-      margin: 0;
-    }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--mono); font-size: 0.88em; padding: 0.1em 0.35em; border-radius: 5px; background: #eceff3; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 6px; }
+  [id] { scroll-margin-top: 96px; }
 
-    .hero-text h2 {
-      font-size: 1.2em;
-      font-weight: normal;
-      margin-top: 10px;
-    }
+  .wrap { width: min(var(--wrap), calc(100% - 3rem)); margin-inline: auto; }
 
-    .container {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 40px 20px;
-      text-align: center;
-    }
-
-    h2 {
-      font-size: 1.4em;
-      color: #0d93ab;
-    }
-
-    p {
-      font-size: 1.1em;
-      color: #333;
-      line-height: 1.6;
-    }
-
-    a {
-      color: #1a0dab;
-      text-decoration: none;
-    }
-
-    a:hover {
-      text-decoration: underline;
-    }
-
-    .section {
-      margin-top: 60px;
-    }
-
-    .footer {
-      margin-top: 100px;
-      font-size: 0.9em;
-      color: #999;
-    }
-
-  @media (max-width: 480px) {
-    .hero-text h1 {
-      font-size: 1.5em;
-    }
-
-    .hero-text h2 {
-      font-size: 0.9em;
-    }
+  /* ---------- Header ---------- */
+  .site-header {
+    position: fixed;
+    z-index: 20;
+    top: 1rem;
+    left: 50%;
+    display: flex;
+    width: min(var(--wrap), calc(100% - 2rem));
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.6rem 0.55rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    background: rgba(9, 14, 21, 0.72);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    transform: translateX(-50%);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
   }
 
-.hero-text {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  animation: fadeIn 1s ease-in-out;
-  color: white;
-  text-align: center;
-  text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.7);
-  z-index: 2;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), rgba(0,0,0,0.3));
-  padding: 12px 20px;
-  border-radius: 10px;
-  width: clamp(300px, 80%, 800px);
-  backdrop-filter: blur(2px);
-}
-
-  @keyframes fadeIn {
-    from {
-      opacity: 0;
-      transform: translate(-50%, -55%);
-    }
-    to {
-      opacity: 1;
-      transform: translate(-50%, -50%);
-    }
-  }
-
-.hero-text h1 {
-  font-size: 1.6em; /* reduced from 2.2em */
-  margin: 0 0 6px 0;
-  line-height: 1.3;
-  font-weight: 600;
-  text-shadow: 2px 2px 4px rgba(0,0,0,0.6);
-}
-
-.hero-text h2 {
-  font-size: 0.85em; /* reduced from 1em */
-  font-weight: 300;
-  color: #91ff00;
-  margin: 0;
-  line-height: 1.3;
-  text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
-}
-
-.summary-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95em;
-  text-align: center;
-  border: 1px solid #ccc;
-  margin-top: 10px;
-}
-
-.summary-table th,
-.summary-table td {
-  padding: 10px;
-  border: 1px solid #ccc;
-}
-
-.summary-table thead {
-  background-color: #f2f2f2;
-}
-
-.summary-table tbody tr:nth-child(even) {
-  background-color: #fafafa;
-}
-
-  .symbol {
-    font-size: 1.2em;
-    font-weight: bold;
-    display: inline-block;
-    line-height: 1;
-  }
-  .tick {
-    color: green;
-  }
-  .cross {
-    color: red;
-  }
-
-    .map-tab {
-    background-color: #f2f2f2;
-    border: 1px solid #ccc;
-    color: #333;
-    padding: 8px 16px;
-    cursor: pointer;
-    margin: 0 6px;
-    font-size: 0.95em;
-    border-radius: 6px;
-    transition: background-color 0.3s ease;
-  }
-
-  .map-tab:hover {
-    background-color: #ddd;
-  }
-
-  .map-tab.active {
-    background-color: #d1495b;
-    color: #fff;
-    border-color: #d1495b;
-  }
-
-  .mapping-content {
-    margin-top: 20px;
-  }
-
-    /* Remove unwanted vertical spacing below the main tab buttons */
-    .tab-content .section {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-
-  /* Also remove spacing between sub-tab buttons and heading */
-  .mapping-content {
-    margin-top: 0 !important;
-    padding-top: 0 !important;
-  }
-
-  /* Optional: remove spacing from h2 under sub-tabs */
-  .mapping-content h2 {
-    margin-top: 4px !important;
-  }
-
-  .site-footer {
-    font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
-    font-size: 0.875rem;
-    line-height: 1.4;
-    text-align: center;
-    padding: 1.5rem 1rem;
-    background: #f9f9f9;
-    border-top: 1px solid #ddd;
-    color: #555;
-  }
-  .site-footer a {
-    color: #d1495b;
-    text-decoration: none;
-    font-weight: 500;
-  }
-  .site-footer a:hover {
-    text-decoration: underline;
-  }
-  .site-footer .license-badge {
-    vertical-align: middle;
-    margin-right: 0.5rem;
-  }
-  .site-footer .meta {
-    margin-top: 0.5rem;
-    font-size: 0.8rem;
-    color: #888;
-  }
-
-  /* Base styling for all icon-links */
-  .icon-btn {
+  .site-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.4em;
-    padding: 0.6em 1em;
-    margin: 0 0.5em;
+    gap: 0.6rem;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .site-brand:hover { text-decoration: none; }
+  .site-brand img { width: 1.9rem; height: 1.9rem; border-radius: 8px; }
+
+  .site-nav { display: flex; gap: 0.25rem; align-items: center; }
+  .site-nav a {
+    padding: 0.4rem 0.75rem;
     border-radius: 999px;
-    background-color: rgba(0, 0, 0, 0.05);
-    color: #333;
-    font-weight: 500;
-    text-decoration: none;
-    transition: background-color 0.2s;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 0.86rem;
+    font-weight: 600;
   }
+  .site-nav a:hover { background: rgba(255, 255, 255, 0.1); color: #fff; text-decoration: none; }
 
-    .icon-btn-container {
+  .header-paper {
+    padding: 0.5rem 0.95rem;
+    border-radius: 999px;
+    background: var(--signal);
+    color: var(--night);
+    font-size: 0.84rem;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .header-paper:hover { background: #fff; text-decoration: none; }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
     display: flex;
-    flex-wrap: wrap;        /* allow wrapped items on narrow screens */
-    justify-content: center; /* center each “row” of buttons */
-    gap: 0.5rem;             /* 0.5rem of both horizontal & vertical space between buttons */
-    margin: 1rem 0;          /* optional: space above/below the whole block */
+    min-height: min(820px, 92vh);
+    align-items: flex-end;
+    overflow: hidden;
+    background: var(--night);
+    color: #fff;
   }
-  /* optional: tweak padding if you need smaller buttons on mobile */
-  @media (max-width: 480px) {
-  .icon-btn {
-    padding: 0.5em 0.8em;
-    }
+  .hero video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .hero::after {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgba(4, 8, 13, 0.74) 0%, rgba(4, 8, 13, 0.38) 34%, rgba(4, 8, 13, 0) 62%),
+      linear-gradient(0deg, rgba(4, 8, 13, 0.72) 0%, transparent 38%);
+    content: "";
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 8.5rem 0 7.5rem;
   }
 
-  /* Slight hover effect */
-  .icon-btn:hover {
-    background-color: rgba(0, 0, 0, 0.1);
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 1.1rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.7rem;
+    border: 1px solid rgba(197, 255, 74, 0.35);
+    border-radius: 999px;
+    background: rgba(197, 255, 74, 0.08);
+    color: var(--signal);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .eyebrow::before {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 0 4px rgba(197, 255, 74, 0.18);
+    content: "";
   }
 
-  /* Icon sizing */
-  .icon-btn i {
-    font-size: 1.1em;
-    line-height: 1;
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(3rem, 8.5vw, 6.25rem);
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    line-height: 0.95;
+  }
+  .hero h1 em, .site-brand em { color: var(--signal); font-style: normal; }
+  /* Title and authors wrap at the right edge of the "RealDriveSim" wordmark. */
+  .hero-text { width: min-content; max-width: 100%; }
+  .hero-text h1 { white-space: nowrap; }
+  .hero-text { text-shadow: 0 1px 18px rgba(4, 8, 13, 0.55); }
+  /* Wide screens: anchor the hero text to the left so the centre of the video stays clear. */
+  @media (min-width: 1441px) {
+    .hero-content.wrap { margin-left: 150px; }
   }
 
-  .download-json-btn {
-    display: inline-block;
-    background-color: #4CAF50; /* A nice green */
-    color: white;
-    padding: 8px 16px;
-    margin: 10px 0 15px;
-    border: none;
-    border-radius: 5px;
+  .hero-title {
+    max-width: 760px;
+    margin: 1.25rem 0 0;
+    color: rgba(255, 255, 255, 0.94);
+    font-size: clamp(1.1rem, 2.3vw, 1.5rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+  }
+  .hero-authors {
+    max-width: 760px;
+    margin: 1rem 0 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: clamp(0.88rem, 1.5vw, 0.98rem);
+    line-height: 1.6;
+  }
+
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.9rem; }
+  .btn {
+    display: inline-flex;
+    min-height: 46px;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.15rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
     cursor: pointer;
-    font-size: 0.9em;
-    text-decoration: none;
-    transition: background-color 0.3s;
+    transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .btn svg { width: 1.05em; height: 1.05em; flex: none; }
+  .btn.primary { border-color: var(--signal); background: var(--signal); color: var(--night); }
+  .btn:hover { border-color: #fff; background: #fff; color: var(--night); text-decoration: none; transform: translateY(-2px); }
+
+  .video-toggle {
+    position: absolute;
+    z-index: 3;
+    right: 1.25rem;
+    bottom: 5.25rem;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    background: rgba(9, 14, 21, 0.55);
+    color: #fff;
+    cursor: pointer;
+  }
+  .video-toggle:hover { background: rgba(9, 14, 21, 0.85); }
+  .video-toggle svg { width: 14px; height: 14px; }
+
+  /* ---------- Stats ---------- */
+  .stats {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin-top: -3.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 20px 44px rgba(10, 14, 20, 0.22);
+  }
+  .stat { padding: 1.35rem 1.5rem 1.4rem; background: var(--night); }
+  .stat strong {
+    display: block;
+    color: #fff;
+    font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span { display: block; margin-top: 0.3rem; color: rgba(255, 255, 255, 0.66); font-size: 0.86rem; line-height: 1.4; }
+  .stat strong small { color: var(--signal); font-size: 0.55em; font-weight: 700; letter-spacing: 0; }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 5rem 0 0; }
+  .section-head { margin-bottom: 1.6rem; }
+  .kicker {
+    margin: 0 0 0.5rem;
+    color: var(--signal-ink);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+  .section h2 {
+    margin: 0;
+    font-size: clamp(1.7rem, 3.2vw, 2.3rem);
+    font-weight: 780;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+  .section-head p.lead { max-width: 720px; margin: 0.7rem 0 0; color: var(--muted); }
+
+  .overview-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+  .abstract { margin: 0; color: var(--body); font-size: 1.06rem; line-height: 1.75; }
+
+  .features { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
+  .features li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.2rem 0.9rem;
+    padding: 1.05rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+  }
+  .features .ico {
+    display: grid;
+    grid-row: span 2;
+    width: 2.5rem;
+    height: 2.5rem;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--night);
+    color: var(--signal);
+  }
+  .features .ico svg { width: 1.2rem; height: 1.2rem; }
+  .features h3 { margin: 0; font-size: 0.98rem; letter-spacing: -0.01em; }
+  .features p { margin: 0; color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+  /* ---------- Tables (shared) ---------- */
+  .panel {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { font-weight: 700; }
+
+  /* Comparison */
+  .compare-table { min-width: 880px; font-size: 0.88rem; text-align: center; }
+  .compare-table th, .compare-table td { padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line-soft); white-space: nowrap; }
+  .compare-table thead tr:first-child th { background: var(--night); color: #fff; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; border-bottom: 0; }
+  .compare-table thead tr:first-child th:nth-child(n+2) { padding-bottom: 0.35rem; color: var(--signal); }
+  .compare-table thead tr:first-child th:nth-child(2),
+  .compare-table thead tr:nth-child(2) th:nth-child(8) { border-right: 1px solid rgba(255, 255, 255, 0.18); }
+  .compare-table thead tr:first-child th:first-child { border-right: 1px solid rgba(255, 255, 255, 0.18); vertical-align: middle; }
+  .compare-table thead tr:nth-child(2) th { padding-top: 0.35rem; border-bottom: 0; background: var(--night); color: rgba(255, 255, 255, 0.78); font-size: 0.78rem; font-weight: 600; }
+  .compare-table tbody td:nth-child(9) { border-right: 1px solid var(--line); }
+  .compare-table tbody td:first-child,
+  .compare-table thead tr:first-child th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    text-align: left;
+    padding-left: 1.25rem;
+    font-weight: 650;
+  }
+  .compare-table tbody td:first-child { background: var(--surface); border-right: 1px solid var(--line); }
+  .compare-table tbody td { color: #a3abb8; }
+  .compare-table tbody td:first-child, .compare-table tbody td strong { color: var(--ink); }
+  .compare-table tbody td:nth-child(4), .compare-table tbody td:nth-child(12) { color: var(--body); font-variant-numeric: tabular-nums; }
+  .compare-table tbody tr:hover td { background: #fafbfc; }
+  .compare-table tr.ours td { border-bottom: 0; background: var(--signal-wash) !important; }
+  .compare-table tr.ours td:first-child { box-shadow: inset 4px 0 0 var(--signal-ink); }
+  .symbol { display: inline-block; font-size: 1.05rem; font-weight: 800; line-height: 1; }
+  .tick { color: var(--ok); }
+  .cross { color: var(--no); opacity: 0.75; }
+  .table-legend { margin: 0.9rem 0 0; color: var(--muted); font-size: 0.84rem; }
+
+  /* ---------- Data tabs ---------- */
+  .tab-container {
+    display: inline-flex;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+    padding: 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #e9edf1;
+  }
+  .tab-button {
+    padding: 0.6rem 1.15rem;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.93rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab-button:hover { color: var(--ink); }
+  .tab-button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(21, 27, 38, 0.14); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .download-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .download-card {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .download-card h3 {
+    margin: 0;
+    padding: 1.3rem 1.4rem 0;
+    font-size: 1.18rem;
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 1.3;
+  }
+  .download-card h3 span { display: block; margin-top: 0.15rem; color: var(--muted); font-size: 0.82rem; font-weight: 500; letter-spacing: 0; }
+  .card-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0 0; padding: 0 1.4rem 1.15rem; }
+  .card-meta span {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--signal-wash);
+    color: var(--signal-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
 
-  .download-json-btn:hover {
-    background-color: #45a049;
+  .download-table { table-layout: auto; font-size: 0.93rem; }
+  .download-table thead th {
+    padding: 0.55rem 1.4rem;
+    border-block: 1px solid var(--line);
+    background: #f6f8fa;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-align: left;
+    text-transform: uppercase;
   }
-  
+  .download-table thead th:last-child, .download-table td:last-child { text-align: right; }
+  .download-table td { padding: 0.5rem 1.4rem; border-bottom: 1px solid var(--line-soft); color: var(--body); }
+  .download-table tbody tr:last-child td { border-bottom: 0; padding-bottom: 0.9rem; }
+  .download-table td.group {
+    padding-top: 1rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 0;
+    color: var(--ink);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.11em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+  .download-table td.group::before {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.55rem;
+    border-radius: 2px;
+    background: #9aa3b2;
+    content: "";
+  }
+  .download-table td.group-2D::before { background: #2f8fd8; }
+  .download-table td.group-3D::before { background: #e0703a; }
+  .download-table tbody tr:hover td:not(.group) { background: #fafbfc; }
+  .download-table a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 8px;
+    background: var(--blue-wash);
+    color: var(--blue);
+    font-size: 0.86rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+  .download-table a::before {
+    width: 0.85em;
+    height: 0.85em;
+    background: currentColor;
+    content: "";
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13.5h12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13.5h12' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  .download-table a:hover { background: var(--night); color: var(--signal); text-decoration: none; }
+
+  .subhead { margin: 3rem 0 1rem; font-size: 1.3rem; font-weight: 760; letter-spacing: -0.03em; }
+
+  .summary-table { font-size: 0.93rem; }
+  .summary-table th, .summary-table td { padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+  .summary-table thead th { background: #f6f8fa; color: var(--muted); font-size: 0.72rem; letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; border-bottom: 1px solid var(--line); }
+  .summary-table tbody tr:last-child td { border-bottom: 0; }
+  .summary-table td:first-child { color: var(--ink); font-weight: 700; white-space: nowrap; }
+  .summary-table td:nth-child(2), .summary-table td:nth-child(3) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .summary-table td { color: var(--body); }
+  .summary-table { min-width: 640px; }
+
+  /* Mappings */
+  .map-bar { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+  .map-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .map-tab {
+    padding: 0.5rem 0.95rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .map-tab:hover { border-color: #b9c1cc; color: var(--ink); }
+  .map-tab.active { border-color: var(--night); background: var(--night); color: var(--signal); }
+  .map-filter {
+    width: min(100%, 280px);
+    padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.9rem;
+  }
+  .map-filter::placeholder { color: #98a1b0; }
+
+  .mapping-content { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
+  .mapping-content h3 { margin: 0; padding: 1.3rem 1.4rem 0; font-size: 1.18rem; font-weight: 760; letter-spacing: -0.025em; }
+  .map-actions { padding: 0.8rem 1.4rem 1.2rem; }
+  .download-json-btn {
+    padding: 0.5rem 0.95rem;
+    border: 0;
+    border-radius: 9px;
+    background: var(--night);
+    color: var(--signal);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .download-json-btn:hover { background: #1d2635; }
+  .mapping-content .table-scroll { max-height: 640px; overflow: auto; border-top: 1px solid var(--line); }
+  .map-table { font-size: 0.9rem; }
+  .map-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.6rem 1.4rem;
+    background: #f6f8fa;
+    box-shadow: inset 0 -1px 0 var(--line);
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .map-table td { padding: 0.45rem 1.4rem; border-bottom: 1px solid var(--line-soft); color: var(--body); font-family: var(--mono); font-size: 0.86rem; }
+  .map-table tbody tr:hover td { background: #fafbfc; }
+  .map-table tr[hidden] { display: none; }
+  .map-empty { margin: 0; padding: 1.5rem 1.4rem; color: var(--muted); font-size: 0.92rem; }
+
+  /* Notes */
+  .dataset-notes {
+    margin-top: 0;
+    padding: 1.3rem 1.5rem;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--signal-ink);
+    border-radius: 4px 14px 14px 4px;
+    background: var(--surface);
+  }
+  .dataset-notes p { margin: 0.8rem 0 0; color: var(--body); font-size: 0.95rem; line-height: 1.65; }
+  .dataset-notes p:first-child { margin-top: 0; }
+  .dataset-notes strong { color: var(--ink); }
+
+  /* ---------- Citation ---------- */
+  .cite { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--night); box-shadow: var(--shadow); }
+  .cite-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; justify-content: space-between; padding: 0.75rem 0.85rem 0.75rem 1.4rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+  .cite-bar span { color: rgba(255, 255, 255, 0.6); font-family: var(--mono); font-size: 0.8rem; }
+  .cite-bar div { display: flex; gap: 0.4rem; }
+  .cite-bar .btn { min-height: 36px; padding: 0.35rem 0.8rem; border-radius: 8px; font-size: 0.82rem; }
+  .cite pre { margin: 0; padding: 1.25rem 1.4rem 1.5rem; overflow-x: auto; color: #dfe6ee; font-family: var(--mono); font-size: 0.86rem; line-height: 1.7; }
+
+  /* ---------- Footer ---------- */
+  .site-footer { margin-top: 5.5rem; padding: 2.5rem 0; background: var(--night); color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; }
+  .site-footer .wrap { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; }
+  .site-footer p { margin: 0; }
+  .site-footer a { color: var(--signal); font-weight: 600; }
+  .site-footer strong { color: #fff; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .overview-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+    .download-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .wrap { width: calc(100% - 2rem); }
+    .site-header { top: 0.6rem; width: calc(100% - 1.2rem); }
+    .site-nav { display: none; }
+    .hero-content { padding: 7rem 0 6rem; }
+    .hero::after { background: linear-gradient(0deg, rgba(4, 8, 13, 0.86) 0%, rgba(4, 8, 13, 0.5) 50%, transparent 80%); }
+    .section { padding-top: 3.75rem; }
+    .stat { padding: 1rem 1.1rem; }
+    .tab-container { display: flex; }
+    .tab-button { flex: 1; padding-inline: 0.5rem; }
+    .download-card h3, .card-meta, .mapping-content h3, .map-actions { padding-inline: 1.1rem; }
+    .download-table thead th, .download-table td, .map-table th, .map-table td { padding-inline: 1.1rem; }
+    .map-filter { width: 100%; }
+    .video-toggle { bottom: 4.5rem; right: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .btn { transition: none; }
+    .btn:hover { transform: none; }
+  }
   </style>
 </head>
-  
+
 <body>
 
-  <div class="hero">
-    <!-- Swap to <img src="your-image.jpg" alt="..." /> for image instead -->
-    <video autoplay muted loop playsinline>
+  <header class="site-header">
+    <a class="site-brand" href="#top" aria-label="RealDriveSim home">
+      <img src="data/favicon.svg" alt="" width="30" height="30" /><span>RealDrive<em>Sim</em></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="#overview">Overview</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#data" data-open-tab="downloads">Download</a>
+      <a href="#notes">Notes</a>
+      <a href="#citation">Cite</a>
+    </nav>
+    <a class="header-paper" href="https://arxiv.org/abs/2506.16319" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <section class="hero" id="top">
+    <video id="hero-video" autoplay muted loop playsinline aria-label="Sample sequences from the RealDriveSim dataset">
       <source src="data/rds_frate25_final.mp4" type="video/mp4">
       Your browser does not support the video tag.
     </video>
-    <!-- <div class="hero-text">
-      <h1>RealDriveSim: A Realistic Multi-Modal Multi-Task Synthetic Dataset for Autonomous Driving</h1>
-      <h2 style="color: #91ff00;">
-        Arpit Jadon*, Haoran Wang, Phillip Thomas, Michael Stanley, S. Nathaniel Cibik, Rachel Laurat, Omar Maher, Lukas Hoyer, Ozan Unal*, Dengxin Dai
-      </h2>
-    </div> -->
-  </div>
+    <div class="hero-content wrap">
+      <!-- <p class="eyebrow">IEEE Intelligent Vehicles Symposium 2025</p> -->
+      <div class="hero-text">
+      <h1>RealDrive<em>Sim</em></h1>
+      <p class="hero-title">A Realistic Multi-Modal Multi-Task Synthetic Dataset for Autonomous Driving</p>
+      <p class="hero-authors">Arpit Jadon*, Haoran Wang, Phillip Thomas, Michael Stanley, S. Nathaniel Cibik, Rachel Laurat, Omar Maher, Lukas Hoyer, Ozan Unal*, Dengxin Dai</p>
+      </div>
+      <div class="hero-actions">
+        <a href="#data" class="btn primary" data-open-tab="downloads">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13.5h12"/></svg>
+          Dataset
+        </a>
+        <a href="https://arxiv.org/abs/2506.16319" class="btn" target="_blank" rel="noopener">Paper <span aria-hidden="true">↗</span></a>
+        <a href="#citation" class="btn">BibTeX</a>
+      </div>
+    </div>
+    <button class="video-toggle" id="video-toggle" type="button" aria-label="Pause background video" aria-pressed="false">
+      <svg viewBox="0 0 14 14" fill="currentColor" aria-hidden="true"><path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/></svg>
+    </button>
+  </section>
 
-  <hr style="margin: 0; border: none; border-top: 1px solid #eee;" />
+  <section class="stats wrap" aria-label="Dataset at a glance">
+    <div class="stat"><strong>133,820</strong><span>annotated frames across all subsets</span></div>
+    <div class="stat"><strong>6,691</strong><span>driving sequences</span></div>
+    <div class="stat"><strong>64 <small>classes</small></strong><span>fine-grained semantic labels (61 for camera)</span></div>
+    <div class="stat"><strong>2D <small>+</small> 3D</strong><span>camera and LiDAR, normal and adverse weather</span></div>
+  </section>
 
-  
-  <!-- Title + Author block below video -->
-  <div style="
-  text-align: center;
-  background-color: rgba(197, 135, 194, 0.35);
-  padding: 30px 20px 25px;
-  margin-top: 0;
-  box-shadow: 0 2px 6px rgba(206, 24, 24, 0.05);
-  border-bottom: 1px solid #ddd;
-  ">
-  <h1 style="
-    font-size: 1.8em;
-    font-weight: 600;
-    color: #222;
-    margin: 0 auto 10px;
-    line-height: 1.3;
-    max-width: 900px;
-  ">
-    RealDriveSim: A Realistic Multi-Modal Multi-Task Synthetic Dataset for Autonomous Driving
-  </h1>
-  <p style="
-    font-size: 1em;
-    color: #444444d3;
-    max-width: 820px;
-    margin: 0 auto;
-    line-height: 1.5;
-  ">
-    Arpit Jadon*, Haoran Wang, Phillip Thomas, Michael Stanley, S. Nathaniel Cibik, Rachel Laurat, Omar Maher, Lukas Hoyer, Ozan Unal*, Dengxin Dai
-  </p>
-  <p class="icon-btn-container">
-      <a href="https://arxiv.org/abs/2506.16319" class="icon-btn" target="_blank" title="View on arXiv">
-        <img src="data/arxiv-logomark-small.svg" style="height: 1.2em; margin-right: 0.4em;" alt="arXiv logo" /> Paper
-      </a>
-      <a href="#downloads" class="icon-btn" title="Download dataset">
-        <img src="data/download.png" style="height: 1.2em; margin-right: 0.4em;" alt="Download icon" /> Dataset
-      </a>
-      <a href="https://scholar.googleusercontent.com/scholar.bib?q=info:ynW0dAsUxCIJ:scholar.google.com/&output=citation&scisdr=CtRn5rnwEMLh-vkWBd8:ANDmEU4AAAAAaigQHd86xD5qdTt3t1n07ZbwIf0&scisig=ANDmEU4AAAAAaigQHXrpu9ND_Gc6LLrGqUrdF2w&scisf=4&ct=citation&cd=-1&hl=en" class="icon-btn" title="Download BibTeX" target="_blank">
-        <img src="data/BibTeX_logo.svg" style="height: 1.2em;" alt="BibTeX icon" />
-      </a>
-    </p>
-  </div>
+  <main>
 
-  <div class="container">
-    <h2>Abstract</h2>
-    <p>As perception models continue to develop, the need for large-scale datasets increases. However, data annotation remains far too expensive to effectively scale 
-      and meet the demand. Synthetic datasets provide a solution to boost model performance with substantially reduced costs. However, current synthetic datasets remain
-      limited in their scope, realism, and are designed for specific tasks and applications. In this work, we present RealDriveSim, a realistic multi-modal synthetic dataset
-      for autonomous driving that not only supports popular 2D computer vision applications but also their LiDAR counterparts, providing fine-grained annotations for up
-      to 64 classes. We extensively evaluate our dataset for a wide range of applications and domains, demonstrating state-of-the-art results compared to existing synthetic benchmarks.
-      The dataset is publicly available at <a href="https://realdrivesim.github.io/">https://realdrivesim.github.io/</a></p>
+    <section class="section wrap" id="overview">
+      <div class="section-head">
+        <p class="kicker">Overview</p>
+        <h2>Abstract</h2>
+      </div>
+      <div class="overview-grid">
+        <p class="abstract">As perception models continue to develop, the need for large-scale datasets increases. However, data annotation remains far too expensive to effectively scale
+          and meet the demand. Synthetic datasets provide a solution to boost model performance with substantially reduced costs. However, current synthetic datasets remain
+          limited in their scope, realism, and are designed for specific tasks and applications. In this work, we present RealDriveSim, a realistic multi-modal synthetic dataset
+          for autonomous driving that not only supports popular 2D computer vision applications but also their LiDAR counterparts, providing fine-grained annotations for up
+          to 64 classes. We extensively evaluate our dataset for a wide range of applications and domains, demonstrating state-of-the-art results compared to existing synthetic benchmarks.
+          The dataset is publicly available at <a href="https://realdrivesim.github.io/">https://realdrivesim.github.io/</a></p>
+        <ul class="features">
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/></svg></span>
+            <h3>Multi-modal</h3>
+            <p>Camera and LiDAR data aligned across 2D and 3D tasks.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+            <h3>Dense annotations</h3>
+            <p>Fine-grained labels for perception, tracking, segmentation, and detection.</p>
+          </li>
+          <li>
+            <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h14"/><path d="m13 6 6 6-6 6"/><path d="M3 6h5M3 18h5"/></svg></span>
+            <h3>Motion-aware</h3>
+            <p>Optical flow, scene flow, calibration, and per-frame global poses.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
 
-    <!-- <div class="section">
-      <h2><a href="https://github.com/yourusername/yourdataset">GitHub Repository</a></h2>
-      <p>View the code and dataset on GitHub.</p>
-    </div> -->
-
-<div class="section">
-  <h2>Comparison with Existing Synthetic Datasets</h2>
-  <div style="overflow-x: auto;">
-    <table style="width:100%; border-collapse: collapse; font-size: 0.85em; text-align: center; text-align: center; border: 1px solid #ccc;">
+    <section class="section wrap" id="comparison">
+      <div class="section-head">
+        <p class="kicker">Benchmark coverage</p>
+        <h2>Comparison with Existing Synthetic Datasets</h2>
+      </div>
+      <div class="panel">
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Comparison table">
+    <table class="compare-table">
       <thead>
-        <tr style="background-color: #f2f2f2;">
-          <th rowspan="2" style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Dataset</th>
-          <th colspan="8" style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Camera</th>
-          <th colspan="6" style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">LiDAR</th>
+        <tr>
+          <th rowspan="2">Dataset</th>
+          <th colspan="8">Camera</th>
+          <th colspan="6">LiDAR</th>
         </tr>
-        <tr style="background-color: #f9f9f9;">
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Adverse-W</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">2D Seg.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Sem-Cls.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">2D Det.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">3D Det.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Depth</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Optical-Flow</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">MOT</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">3D Det.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">3D Seg.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Sem-Cls.</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">Scene-Flow</th>
-          <th style="padding: 6px 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">MOT</th>
-          <th style="padding: 8px; white-space: nowrap; text-align: center; border: 1px solid #ccc;">SLAM</th>
+        <tr>
+          <th>Adverse-W</th>
+          <th>2D Seg.</th>
+          <th>Sem-Cls.</th>
+          <th>2D Det.</th>
+          <th>3D Det.</th>
+          <th>Depth</th>
+          <th>Optical-Flow</th>
+          <th>MOT</th>
+          <th>3D Det.</th>
+          <th>3D Seg.</th>
+          <th>Sem-Cls.</th>
+          <th>Scene-Flow</th>
+          <th>MOT</th>
+          <th>SLAM</th>
         </tr>
       </thead>
       <tbody>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">SYNTHIA</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>22</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+  <td>SYNTHIA</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>22</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">GTA-V</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>19</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+  <td>GTA-V</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>19</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">VIPER</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>32</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol tick">✓</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+  <td>VIPER</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>32</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">Synscapes</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>19</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
+  <td>Synscapes</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>19</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">SHIFT</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>23</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td>-</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td>
+  <td>SHIFT</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td>23</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td>-</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">PreSIL</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>12</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td style="border-right: 1px solid #ccc;"><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td>12</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td>
+  <td>PreSIL</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>12</td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td><span class="symbol cross">✗</span></td><td>12</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td>
 </tr>
 <tr>
-  <td style="padding: 6px 8px; text-align: center; border: 1px solid #ccc;">SynLIDAR</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td style="border-right: 1px solid #ccc;">-</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>32</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td>
+  <td>SynLIDAR</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td><span class="symbol cross">✗</span></td><td><span class="symbol tick">✓</span></td><td>32</td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td><td><span class="symbol cross">✗</span></td>
 </tr>
-<tr style="background-color: #fef9f3;">
-  <td style="padding: 6px 8px; border: 1px solid #ccc; border-top: 2px solid #ccc;"><strong>RealDriveSim</strong></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><strong>61</strong></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-right: 1px solid #ccc; border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><strong>64</strong></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
-  <td style="border-top: 1px solid #ccc;"><span class="symbol tick">✓</span></td>
+<tr class="ours">
+  <td><strong>RealDriveSim</strong></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><strong>61</strong></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><strong>64</strong></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
+  <td><span class="symbol tick">✓</span></td>
 </tr>
 
       </tbody>
     </table>
-  </div>
-</div>
+        </div>
+      </div>
+    </section>
 
-<div class="tab-container">
-  <div class="tab-button active" onclick="openTab('downloads')">Download Dataset</div>
-  <div class="tab-button" onclick="openTab('mapping')">Label Mappings</div>
-</div>
+    <section class="section wrap" id="data">
+      <div class="section-head">
+        <p class="kicker">Get the data</p>
+        <h2>Download &amp; Labels</h2>
+        <p class="lead">Every modality is a separate archive, so you can fetch only what your task needs. Click a file size to start the download.</p>
+      </div>
 
-<div id="downloads" class="tab-content active">
+      <div class="tab-container" role="tablist" aria-label="Dataset resources">
+        <button class="tab-button active" type="button" role="tab" data-tab="downloads" aria-selected="true" aria-controls="downloads">Download Dataset</button>
+        <button class="tab-button" type="button" role="tab" data-tab="mapping" aria-selected="false" aria-controls="mapping">Label Mappings</button>
+      </div>
 
-<!-- <div class="section">
-     <h2><span>Download Dataset</span></h2>
-</div> -->
-
+      <div id="downloads" class="tab-content active" role="tabpanel">
+        <div class="download-grid">
 <!-- START: Normal Weather -->
-<div style="border: 1px solid #ccc; border-radius: 10px; padding: 25px; margin-bottom: 60px; background-color: #fafafa; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+<section class="download-card">
 
-<h2 style="margin-top: 0; color: #d1495b;">
-  Normal Weather - Full<br>
-</h2>
+<h3>
+  Normal Weather - Full
+</h3>
+<p class="card-meta"><span>6,343 sequences</span><span>126,860 frames</span></p>
 
 
-  <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; font-size: 1em; table-layout: fixed;">
+  <table class="download-table">
     <colgroup>
-      <col style="width: 60%;">
-      <col style="width: 40%;">
+      <col>
+      <col>
     </colgroup>
     <thead>
-      <tr style="background-color: #f2f2f2;">
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Modality</th>
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Download (File Size)</th>
+      <tr>
+        <th>Modality</th>
+        <th>Download (File Size)</th>
       </tr>
     </thead>
     <tbody>
 
       <!-- 2D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #e8f6fc; border-top: 1px solid #ccc;">2D Modalities</td>
+        <td colspan="2" class="group group-2D">2D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Images (RGB)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/rgb.zip" target="_blank">367.42 GB</a></td>
+        <td>Images (RGB)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/rgb.zip" target="_blank">367.42 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/bounding_box_2d.zip" target="_blank">1.78 GB</a></td>
+        <td>2D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/bounding_box_2d.zip" target="_blank">1.78 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/semantic_segmentation_2d.zip" target="_blank">7.75 GB</a></td>
+        <td>2D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/semantic_segmentation_2d.zip" target="_blank">7.75 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/instance_segmentation_2d.zip" target="_blank">2.54 GB</a></td>
+        <td>2D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/instance_segmentation_2d.zip" target="_blank">2.54 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Depth Maps</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/depth.zip" target="_blank">605.66 GB</a></td>
+        <td>Depth Maps</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/depth.zip" target="_blank">605.66 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Motion Vectors / Optical Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/motion_vectors_2d.zip" target="_blank">91.54 GB</a></td>
+        <td>2D Motion Vectors / Optical Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/motion_vectors_2d.zip" target="_blank">91.54 GB</a></td>
       </tr>
 
       <!-- 3D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #fce8e8; border-top: 2px solid #ccc;">3D Modalities</td>
+        <td colspan="2" class="group group-3D">3D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Point Clouds</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/point_cloud.zip" target="_blank">430.33 GB</a></td>
+        <td>3D Point Clouds</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/point_cloud.zip" target="_blank">430.33 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/bounding_box_3d.zip" target="_blank">62 GB</a></td>
+        <td>3D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/bounding_box_3d.zip" target="_blank">62 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/semantic_segmentation_3d.zip" target="_blank">3.53 GB</a></td>
+        <td>3D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/semantic_segmentation_3d.zip" target="_blank">3.53 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/instance_segmentation_3d.zip" target="_blank">1.29 GB</a></td>
+        <td>3D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/instance_segmentation_3d.zip" target="_blank">1.29 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Motion Vectors / Scene Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/motion_vectors_3d.zip" target="_blank">96.95 GB</a></td>
+        <td>3D Motion Vectors / Scene Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/motion_vectors_3d.zip" target="_blank">96.95 GB</a></td>
       </tr>
 
       <!-- Calibration -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #f6f6f6; border-top: 2px solid #ccc;">Other</td>
+        <td colspan="2" class="group">Other</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Scene Metadata (per-frame global poses)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/scene_metadata.zip" target="_blank">103.53 MB</a></td>
+        <td>Scene Metadata (per-frame global poses)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/scene_metadata.zip" target="_blank">103.53 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px;">Calibration Data</td>
-        <td style="padding: 10px;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/calibration.zip" target="_blank">6 MB</a></td>
+        <td>Calibration Data</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather/calibration.zip" target="_blank">6 MB</a></td>
       </tr>
 
     </tbody>
   </table>
-</div>
+</section>
 <!-- END: Normal Weather -->
 
 <!-- START: Mini Normal Weather Dataset -->
 
-<div style="border: 1px solid #ccc; border-radius: 10px; padding: 25px; margin-bottom: 60px; background-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+<section class="download-card">
 
-<h2 style="margin-top: 0; color: #d1495b;">
-  Normal Weather - Sampled<br>
-  <span style="font-weight: normal; font-size: 0.9em;">
+<h3>
+  Normal Weather - Sampled
+  <span>
      (Every 5th Frame Uniformly Sampled from Full Sequences)
   </span>
-</h2>
+</h3>
+<p class="card-meta"><span>6,343 sequences</span><span>25,372 frames</span></p>
 
-  <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; font-size: 1em; table-layout: fixed;">
+  <table class="download-table">
     <colgroup>
-      <col style="width: 60%;">
-      <col style="width: 40%;">
+      <col>
+      <col>
     </colgroup>
     <thead>
-      <tr style="background-color: #f2f2f2;">
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Modality</th>
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Download (File Size)</th>
+      <tr>
+        <th>Modality</th>
+        <th>Download (File Size)</th>
       </tr>
     </thead>
     <tbody>
 
 	      <!-- 2D Section -->
 	      <tr>
-		<td colspan="2" style="padding: 10px; font-weight: bold; background-color: #e8f6fc; border-top: 1px solid #ccc;">2D Modalities</td>
+		<td colspan="2" class="group group-2D">2D Modalities</td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">Images (RGB)</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/rgb.zip" target="_blank">73.52 GB</a></td>
+		<td>Images (RGB)</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/rgb.zip" target="_blank">73.52 GB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">2D Object Detection</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/bounding_box_2d.zip" target="_blank">367.51 MB</a></td>
+		<td>2D Object Detection</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/bounding_box_2d.zip" target="_blank">367.51 MB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">2D Semantic Segmentation</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/semantic_segmentation_2d.zip" target="_blank">1.55 GB</a></td>
+		<td>2D Semantic Segmentation</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/semantic_segmentation_2d.zip" target="_blank">1.55 GB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">2D Instance Segmentation</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/instance_segmentation_2d.zip" target="_blank">522.26 MB</a></td>
+		<td>2D Instance Segmentation</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/instance_segmentation_2d.zip" target="_blank">522.26 MB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">Depth Maps</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/depth.zip" target="_blank">121.13 GB</a></td>
+		<td>Depth Maps</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/depth.zip" target="_blank">121.13 GB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">2D Motion Vectors / Optical Flow</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/motion_vectors_2d.zip" target="_blank">19.18 GB</a></td>
+		<td>2D Motion Vectors / Optical Flow</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/motion_vectors_2d.zip" target="_blank">19.18 GB</a></td>
 	      </tr>
 
 	      <!-- 3D Section -->
 	      <tr>
-		<td colspan="2" style="padding: 10px; font-weight: bold; background-color: #fce8e8; border-top: 2px solid #ccc;">3D Modalities</td>
+		<td colspan="2" class="group group-3D">3D Modalities</td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">3D Point Clouds</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/point_cloud.zip" target="_blank">86.09 GB</a></td>
+		<td>3D Point Clouds</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/point_cloud.zip" target="_blank">86.09 GB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">3D Object Detection</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/bounding_box_3d.zip" target="_blank">12.40 GB</a></td>
+		<td>3D Object Detection</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/bounding_box_3d.zip" target="_blank">12.40 GB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">3D Semantic Segmentation</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/semantic_segmentation_3d.zip" target="_blank">725.52 MB</a></td>
+		<td>3D Semantic Segmentation</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/semantic_segmentation_3d.zip" target="_blank">725.52 MB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">3D Instance Segmentation</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/instance_segmentation_3d.zip" target="_blank">268.09 MB</a></td>
+		<td>3D Instance Segmentation</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/instance_segmentation_3d.zip" target="_blank">268.09 MB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">3D Motion Vectors / Scene Flow</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/motion_vectors_3d.zip" target="_blank">19.60 GB</a></td>
+		<td>3D Motion Vectors / Scene Flow</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/motion_vectors_3d.zip" target="_blank">19.60 GB</a></td>
 	      </tr>
 
 	      <!-- Calibration -->
 	      <tr>
-		<td colspan="2" style="padding: 10px; font-weight: bold; background-color: #f6f6f6; border-top: 2px solid #ccc;">Other</td>
+		<td colspan="2" class="group">Other</td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;">Scene Metadata (per-frame global poses)</td>
-		<td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/scene_metadata.zip" target="_blank">27.23 MB</a></td>
+		<td>Scene Metadata (per-frame global poses)</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/scene_metadata.zip" target="_blank">27.23 MB</a></td>
 	      </tr>
 	      <tr>
-		<td style="padding: 10px;">Calibration Data</td>
-		<td style="padding: 10px;"><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/calibration.zip" target="_blank">6 MB</a></td>
+		<td>Calibration Data</td>
+		<td><a href="https://ts.dlr.de/data-lake/realdrivesim/normal-weather-minidataset/calibration.zip" target="_blank">6 MB</a></td>
 	      </tr>
 
     </tbody>
   </table>
-</div>
+</section>
 <!-- END: Mini Normal Weather Dataset -->
 
 <!-- START: Adverse Weather Batch 1 Dataset -->
 
-<div style="border: 1px solid #ccc; border-radius: 10px; padding: 25px; margin-bottom: 60px; background-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+<section class="download-card">
 
-<h2 style="margin-top: 0; color: #d1495b;">
-  Adverse Weather [Batch 1]<br>
-</h2>
+<h3>
+  Adverse Weather [Batch 1]
+</h3>
+<p class="card-meta"><span>258 sequences</span><span>5,160 frames</span></p>
 
-  <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; font-size: 1em; table-layout: fixed;">
+  <table class="download-table">
     <colgroup>
-      <col style="width: 60%;">
-      <col style="width: 40%;">
+      <col>
+      <col>
     </colgroup>
     <thead>
-      <tr style="background-color: #f2f2f2;">
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Modality</th>
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Download (File Size)</th>
+      <tr>
+        <th>Modality</th>
+        <th>Download (File Size)</th>
       </tr>
     </thead>
     <tbody>
 
       <!-- 2D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #e8f6fc; border-top: 1px solid #ccc;">2D Modalities</td>
+        <td colspan="2" class="group group-2D">2D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Images (RGB)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/rgb.zip" target="_blank">11.54 GB</a></td>
+        <td>Images (RGB)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/rgb.zip" target="_blank">11.54 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/bounding_box_2d.zip" target="_blank">74.15 MB</a></td>
+        <td>2D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/bounding_box_2d.zip" target="_blank">74.15 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/semantic_segmentation_2d.zip" target="_blank">323.89 MB</a></td>
+        <td>2D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/semantic_segmentation_2d.zip" target="_blank">323.89 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/instance_segmentation_2d.zip" target="_blank">107.68 MB</a></td>
+        <td>2D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/instance_segmentation_2d.zip" target="_blank">107.68 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Depth Maps</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/depth.zip" target="_blank">24.38 GB</a></td>
+        <td>Depth Maps</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/depth.zip" target="_blank">24.38 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Motion Vectors / Optical Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/motion_vectors_2d.zip" target="_blank">3.75 GB</a></td>
+        <td>2D Motion Vectors / Optical Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/motion_vectors_2d.zip" target="_blank">3.75 GB</a></td>
       </tr>
 
       <!-- 3D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #fce8e8; border-top: 2px solid #ccc;">3D Modalities</td>
+        <td colspan="2" class="group group-3D">3D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Point Clouds</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/point_cloud.zip" target="_blank">6.16 GB</a></td>
+        <td>3D Point Clouds</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/point_cloud.zip" target="_blank">6.16 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/bounding_box_3d.zip" target="_blank">2.35 GB</a></td>
+        <td>3D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/bounding_box_3d.zip" target="_blank">2.35 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/semantic_segmentation_3d.zip" target="_blank">75.96 MB</a></td>
+        <td>3D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/semantic_segmentation_3d.zip" target="_blank">75.96 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/instance_segmentation_3d.zip" target="_blank">28.14 MB</a></td>
+        <td>3D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/instance_segmentation_3d.zip" target="_blank">28.14 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Motion Vectors / Scene Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/motion_vectors_3d.zip" target="_blank">1.46 GB</a></td>
+        <td>3D Motion Vectors / Scene Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/motion_vectors_3d.zip" target="_blank">1.46 GB</a></td>
       </tr>
 
       <!-- Calibration -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #f6f6f6; border-top: 2px solid #ccc;">Other</td>
+        <td colspan="2" class="group">Other</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Scene Metadata (per-frame global poses)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/scene_metadata.zip" target="_blank">4.23 MB</a></td>
+        <td>Scene Metadata (per-frame global poses)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/scene_metadata.zip" target="_blank">4.23 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px;">Calibration Data</td>
-        <td style="padding: 10px;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/calibration.zip" target="_blank">248 KB</a></td>
+        <td>Calibration Data</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch1/calibration.zip" target="_blank">248 KB</a></td>
       </tr>
 
     </tbody>
   </table>
-</div>
+</section>
 <!-- END: Adverse Weather Batch 1 Dataset -->
 
 <!-- START: Adverse Weather Batch 2 Dataset -->
 
-<div style="border: 1px solid #ccc; border-radius: 10px; padding: 25px; margin-bottom: 60px; background-color: #ffffff; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+<section class="download-card">
 
-<h2 style="margin-top: 0; color: #d1495b;">
-  Adverse Weather [Batch 2]<br>
-</h2>
+<h3>
+  Adverse Weather [Batch 2]
+</h3>
+<p class="card-meta"><span>90 sequences</span><span>1,800 frames</span></p>
 
-  <table style="width:100%; border-collapse: collapse; margin-bottom: 30px; font-size: 1em; table-layout: fixed;">
+  <table class="download-table">
     <colgroup>
-      <col style="width: 60%;">
-      <col style="width: 40%;">
+      <col>
+      <col>
     </colgroup>
     <thead>
-      <tr style="background-color: #f2f2f2;">
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Modality</th>
-        <th style="padding: 12px; text-align: center; border-bottom: 2px solid #ccc;">Download (File Size)</th>
+      <tr>
+        <th>Modality</th>
+        <th>Download (File Size)</th>
       </tr>
     </thead>
     <tbody>
 
       <!-- 2D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #e8f6fc; border-top: 1px solid #ccc;">2D Modalities</td>
+        <td colspan="2" class="group group-2D">2D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Images (RGB)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/rgb.zip" target="_blank">4.07 GB</a></td>
+        <td>Images (RGB)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/rgb.zip" target="_blank">4.07 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/bounding_box_2d.zip" target="_blank">25.62 MB</a></td>
+        <td>2D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/bounding_box_2d.zip" target="_blank">25.62 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/semantic_segmentation_2d.zip" target="_blank">119.61 MB</a></td>
+        <td>2D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/semantic_segmentation_2d.zip" target="_blank">119.61 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/instance_segmentation_2d.zip" target="_blank">37.79 MB</a></td>
+        <td>2D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/instance_segmentation_2d.zip" target="_blank">37.79 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Depth Maps</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/depth.zip" target="_blank">8.57 GB</a></td>
+        <td>Depth Maps</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/depth.zip" target="_blank">8.57 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">2D Motion Vectors / Optical Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/motion_vectors_2d.zip" target="_blank">1.42 GB</a></td>
+        <td>2D Motion Vectors / Optical Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/motion_vectors_2d.zip" target="_blank">1.42 GB</a></td>
       </tr>
 
       <!-- 3D Section -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #fce8e8; border-top: 2px solid #ccc;">3D Modalities</td>
+        <td colspan="2" class="group group-3D">3D Modalities</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Point Clouds</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/point_cloud.zip" target="_blank">2.24 GB</a></td>
+        <td>3D Point Clouds</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/point_cloud.zip" target="_blank">2.24 GB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Object Detection</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/bounding_box_3d.zip" target="_blank">820.03 MB</a></td>
+        <td>3D Object Detection</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/bounding_box_3d.zip" target="_blank">820.03 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Semantic Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/semantic_segmentation_3d.zip" target="_blank">27.68 MB</a></td>
+        <td>3D Semantic Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/semantic_segmentation_3d.zip" target="_blank">27.68 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Instance Segmentation</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/instance_segmentation_3d.zip" target="_blank">9.66 MB</a></td>
+        <td>3D Instance Segmentation</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/instance_segmentation_3d.zip" target="_blank">9.66 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">3D Motion Vectors / Scene Flow</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/motion_vectors_3d.zip" target="_blank">554.15 MB</a></td>
+        <td>3D Motion Vectors / Scene Flow</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/motion_vectors_3d.zip" target="_blank">554.15 MB</a></td>
       </tr>
 
       <!-- Calibration -->
       <tr>
-        <td colspan="2" style="padding: 10px; font-weight: bold; background-color: #f6f6f6; border-top: 2px solid #ccc;">Other</td>
+        <td colspan="2" class="group">Other</td>
       </tr>
       <tr>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;">Scene Metadata (per-frame global poses)</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/scene_metadata.zip" target="_blank">1.48 MB</a></td>
+        <td>Scene Metadata (per-frame global poses)</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/scene_metadata.zip" target="_blank">1.48 MB</a></td>
       </tr>
       <tr>
-        <td style="padding: 10px;">Calibration Data</td>
-        <td style="padding: 10px;"><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/calibration.zip" target="_blank">88 KB</a></td>
+        <td>Calibration Data</td>
+        <td><a href="https://ts.dlr.de/data-lake/realdrivesim/adverse-weather-batch2/calibration.zip" target="_blank">88 KB</a></td>
       </tr>
 
     </tbody>
   </table>
-</div>
+</section>
 <!-- END: Adverse Weather Batch 2 Dataset -->
+        </div>
 
-<div class="section">
-  <h2 style="margin-bottom: 20px;">Dataset Summary</h2>
-  <div style="overflow-x: auto;">
+        <h3 class="subhead">Dataset Summary</h3>
+        <div class="panel">
+          <div class="table-scroll">
     <table class="summary-table">
       <thead>
         <tr>
@@ -899,7 +1184,7 @@
           <td>Normal Weather – Full</td>
           <td>6,343</td>
           <td>126,860</td>
-          <td>Contains clear weather [including cloudy and overcase conditions] images taken at different times of the day.</td>
+          <td>Contains clear weather [including cloudy and overcast conditions] images taken at different times of the day.</td>
         </tr>
         <tr>
           <td>Normal Weather – Sampled</td>
@@ -921,248 +1206,209 @@
         </tr>
       </tbody>
     </table>
-  </div>
-</div>
-
-<!-- <div style="border-left: 4px solid #d1495b; background-color: #fff7f7; padding: 16px 20px; margin-top: 40px; margin-bottom: 20px; font-size: 1em; color: #333; border-radius: 6px;">
-  <p style="margin: 10px 0 0;">
-    <strong>Note 1:</strong> The experiments in our paper were conducted using a combined dataset consisting of  
-    <br><strong>Normal Weather – Sampled Dataset</strong>, <strong>Adverse Weather [Batch 1]</strong>, and <strong>Adverse Weather [Batch 2]</strong>.  
-    If the full Normal Weather dataset is too large for your needs, we recommend using the same sampled version as used in our experiments.
-  </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 2:</strong> Compared to the dataset used in the paper, we have added one additional sequence each to Adverse Weather Batch 1 and Batch 2.
-  </p>
-</div> -->
-
-<div style="border-left: 4px solid #d1495b; background-color: #fff7f7; padding: 16px 20px; margin-top: 40px; margin-bottom: 20px; font-size: 1em; color: #333; border-radius: 6px; text-align: justify;">
-  <p style="margin: 10px 0 0;">
-    <strong>Note 1:</strong> The experiments in our paper were conducted using a combined dataset consisting of  
-    <strong>Normal Weather – Sampled Dataset</strong>, <strong>Adverse Weather [Batch 1]</strong>, and <strong>Adverse Weather [Batch 2]</strong>.  
-    If the full Normal Weather dataset is too large for your needs, we recommend using the same sampled version as used in our experiments.
-  </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 2:</strong> Compared to the dataset used in the paper, we have added one additional sequence each to Adverse Weather Batch 1 and Batch 2.
-  </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 3:</strong> PD-SDK is no longer available or needed; the mappings above include all classes and IDs, so please use them directly.
-  </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 4:</strong> Per-frame global sensor poses are provided in the Scene Metadata archive. For each image or point-cloud datum, <code>pose.translation</code> gives the global translation and <code>pose.rotation</code> gives the quaternion rotation (<code>qw</code>, <code>qx</code>, <code>qy</code>, <code>qz</code>). Combine these with the corresponding calibration extrinsics to obtain ego-vehicle poses. The 2D and 3D motion-vector files provide optical flow and scene flow; they do not contain separate ego-pose fields.
-  </p>
-</div>
-</div>
-    <!-- <div class="section">
-      <h2><a href="https://your-paper-link.com">Read the Paper</a></h2>
-      <p>Access the publication describing this dataset in detail.</p>
-    </div>
-
-    <div class="footer">
-      &copy; 2025 Your Name or Institution
-    </div> -->
-  </div>
-
-
-  <div id="mapping" class="tab-content">
-
-    <div class="section" id="mappings">
-    
-      <div style="text-align: center; margin-bottom: 20px;">
-        <button class="map-tab active" onclick="openMapping(event, 'realdrivesim')">RealDriveSim</button>
-        <button class="map-tab" onclick="openMapping(event, 'cityscapes')">Cityscapes</button>
-        <button class="map-tab" onclick="openMapping(event, 'semantickitti')">SemanticKITTI</button>
+          </div>
+        </div>
       </div>
 
+      <div id="mapping" class="tab-content" role="tabpanel">
+        <div class="map-bar" id="mappings">
+          <div class="map-tabs">
+            <button class="map-tab active" type="button" onclick="openMapping(event, 'realdrivesim')">RealDriveSim</button>
+            <button class="map-tab" type="button" onclick="openMapping(event, 'cityscapes')">Cityscapes</button>
+            <button class="map-tab" type="button" onclick="openMapping(event, 'semantickitti')">SemanticKITTI</button>
+          </div>
+          <input class="map-filter" id="map-filter" type="search" placeholder="Filter labels, e.g. “Vehicle”" aria-label="Filter label rows" />
+        </div>
       <div id="realdrivesim" class="mapping-content" style="display: block;">
-        <h2 style="color: #d1495b; text-align: center;">RealDriveSim Label Names → Label IDs</h2>
-        <div style="text-align: center;">
+        <h3>RealDriveSim Label Names → Label IDs</h3>
+        <div class="map-actions">
           <button class="download-json-btn" data-json-path="data/realdrivesim_mapping.json">Download as JSON</button>
         </div>
-        <div style="overflow-x: auto; margin-top: 20px;">
-          <table style="border-collapse: collapse; width: 90%; max-width: 900px; font-size: 0.9em; border: 1px solid #ccc; margin: auto;">
-            <thead style="background-color: #f9f9f9;">
+        <div class="table-scroll">
+          <table class="map-table">
+            <thead>
               <tr>
-                <th style="padding: 10px; border: 1px solid #ccc; text-align: center;">Label Name</th>
-                <th style="padding: 10px; border: 1px solid #ccc; text-align: center;">Label ID</th>
+                <th>Label Name</th>
+                <th>Label ID</th>
               </tr>
             </thead>
             <tbody>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Animal</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">2</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Building</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">3</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">4</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Car</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">5</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Caravan/RV</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">6</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ConstructionVehicle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">7</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">CrossWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">9</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">HorizontalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">10</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">11</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LimitLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">12</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">13</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">14</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherDriveableSurface</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">15</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherFixedStructure</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">16</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherMovable</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">17</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherRider</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">18</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Overpass/Bridge/Tunnel</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">19</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OwnCar(EgoCar)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">20</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingMeter</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">21</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Pedestrian</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">22</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Railway</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">23</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Road</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">24</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBarriers</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">25</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(Curb)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">26</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">27</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SideWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">28</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Sky</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">29</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TemporaryConstructionObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">30</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Terrain</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">31</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TowedObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">32</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficLight</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">33</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficSign</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">34</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Train</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">35</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Truck</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">36</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">37</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">VerticalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">38</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">WheeledSlow</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">39</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingOther</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">40</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingGap</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">41</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence(Transparent)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">42</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(Trashcan)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">43</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Bush)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">44</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">45</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Powerline</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">46</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SchoolBus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">47</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingLot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">48</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingSpeed</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">49</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(GroundCover)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">50</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Grass)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">51</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Tree)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">52</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Debris</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">53</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbFlat)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">54</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(Parking)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">55</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(ParkingIndicator)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">56</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingArrows</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">57</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingBottsDots</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">58</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StopLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">59</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ChannelizingDevice</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">60</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingSpan</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">61</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(BikeRack)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">62</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingSpot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">63</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbTop)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">64</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbSide)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">65</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbRoadLevel)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">66</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Water</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">67</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">GuardRail</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">68</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Wall</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">69</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">WheelStopper</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">70</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingMarker</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">71</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Van</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">103</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ConstructionVehicle(Truck)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">104</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">DiffusionPrimitive</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">200</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Custom</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">201</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Parking Gap</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">202</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Multipath(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">225</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ThermalNoise(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">226</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fog(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">227</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Rain(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">228</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TireSplash(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">229</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Void</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td></tr>
+      <tr><td>Animal</td><td>0</td></tr>
+      <tr><td>Bicycle</td><td>1</td></tr>
+      <tr><td>Bicyclist</td><td>2</td></tr>
+      <tr><td>Building</td><td>3</td></tr>
+      <tr><td>Bus</td><td>4</td></tr>
+      <tr><td>Car</td><td>5</td></tr>
+      <tr><td>Caravan/RV</td><td>6</td></tr>
+      <tr><td>ConstructionVehicle</td><td>7</td></tr>
+      <tr><td>CrossWalk</td><td>8</td></tr>
+      <tr><td>Fence</td><td>9</td></tr>
+      <tr><td>HorizontalPole</td><td>10</td></tr>
+      <tr><td>LaneMarking</td><td>11</td></tr>
+      <tr><td>LimitLine</td><td>12</td></tr>
+      <tr><td>Motorcycle</td><td>13</td></tr>
+      <tr><td>Motorcyclist</td><td>14</td></tr>
+      <tr><td>OtherDriveableSurface</td><td>15</td></tr>
+      <tr><td>OtherFixedStructure</td><td>16</td></tr>
+      <tr><td>OtherMovable</td><td>17</td></tr>
+      <tr><td>OtherRider</td><td>18</td></tr>
+      <tr><td>Overpass/Bridge/Tunnel</td><td>19</td></tr>
+      <tr><td>OwnCar(EgoCar)</td><td>20</td></tr>
+      <tr><td>ParkingMeter</td><td>21</td></tr>
+      <tr><td>Pedestrian</td><td>22</td></tr>
+      <tr><td>Railway</td><td>23</td></tr>
+      <tr><td>Road</td><td>24</td></tr>
+      <tr><td>RoadBarriers</td><td>25</td></tr>
+      <tr><td>RoadBoundary(Curb)</td><td>26</td></tr>
+      <tr><td>RoadMarking</td><td>27</td></tr>
+      <tr><td>SideWalk</td><td>28</td></tr>
+      <tr><td>Sky</td><td>29</td></tr>
+      <tr><td>TemporaryConstructionObject</td><td>30</td></tr>
+      <tr><td>Terrain</td><td>31</td></tr>
+      <tr><td>TowedObject</td><td>32</td></tr>
+      <tr><td>TrafficLight</td><td>33</td></tr>
+      <tr><td>TrafficSign</td><td>34</td></tr>
+      <tr><td>Train</td><td>35</td></tr>
+      <tr><td>Truck</td><td>36</td></tr>
+      <tr><td>Vegetation</td><td>37</td></tr>
+      <tr><td>VerticalPole</td><td>38</td></tr>
+      <tr><td>WheeledSlow</td><td>39</td></tr>
+      <tr><td>LaneMarkingOther</td><td>40</td></tr>
+      <tr><td>LaneMarkingGap</td><td>41</td></tr>
+      <tr><td>Fence(Transparent)</td><td>42</td></tr>
+      <tr><td>StaticObject(Trashcan)</td><td>43</td></tr>
+      <tr><td>Vegetation(Bush)</td><td>44</td></tr>
+      <tr><td>OtherPole</td><td>45</td></tr>
+      <tr><td>Powerline</td><td>46</td></tr>
+      <tr><td>SchoolBus</td><td>47</td></tr>
+      <tr><td>ParkingLot</td><td>48</td></tr>
+      <tr><td>RoadMarkingSpeed</td><td>49</td></tr>
+      <tr><td>Vegetation(GroundCover)</td><td>50</td></tr>
+      <tr><td>Vegetation(Grass)</td><td>51</td></tr>
+      <tr><td>Vegetation(Tree)</td><td>52</td></tr>
+      <tr><td>Debris</td><td>53</td></tr>
+      <tr><td>RoadBoundary(CurbFlat)</td><td>54</td></tr>
+      <tr><td>LaneMarking(Parking)</td><td>55</td></tr>
+      <tr><td>LaneMarking(ParkingIndicator)</td><td>56</td></tr>
+      <tr><td>RoadMarkingArrows</td><td>57</td></tr>
+      <tr><td>RoadMarkingBottsDots</td><td>58</td></tr>
+      <tr><td>StopLine</td><td>59</td></tr>
+      <tr><td>ChannelizingDevice</td><td>60</td></tr>
+      <tr><td>LaneMarkingSpan</td><td>61</td></tr>
+      <tr><td>StaticObject(BikeRack)</td><td>62</td></tr>
+      <tr><td>ParkingSpot</td><td>63</td></tr>
+      <tr><td>RoadBoundary(CurbTop)</td><td>64</td></tr>
+      <tr><td>RoadBoundary(CurbSide)</td><td>65</td></tr>
+      <tr><td>RoadBoundary(CurbRoadLevel)</td><td>66</td></tr>
+      <tr><td>Water</td><td>67</td></tr>
+      <tr><td>GuardRail</td><td>68</td></tr>
+      <tr><td>Wall</td><td>69</td></tr>
+      <tr><td>WheelStopper</td><td>70</td></tr>
+      <tr><td>ParkingMarker</td><td>71</td></tr>
+      <tr><td>Van</td><td>103</td></tr>
+      <tr><td>ConstructionVehicle(Truck)</td><td>104</td></tr>
+      <tr><td>DiffusionPrimitive</td><td>200</td></tr>
+      <tr><td>Custom</td><td>201</td></tr>
+      <tr><td>Parking Gap</td><td>202</td></tr>
+      <tr><td>Multipath(Noise)</td><td>225</td></tr>
+      <tr><td>ThermalNoise(Noise)</td><td>226</td></tr>
+      <tr><td>Fog(Noise)</td><td>227</td></tr>
+      <tr><td>Rain(Noise)</td><td>228</td></tr>
+      <tr><td>TireSplash(Noise)</td><td>229</td></tr>
+      <tr><td>Void</td><td>255</td></tr>
             </tbody>
           </table>
         </div>
       </div>      
     
       <div id="cityscapes" class="mapping-content" style="display: none;">
-      <h2 style="color: #d1495b; text-align: center;">RealDriveSim → Cityscapes</h2>
-      <div style="text-align: center;">
+      <h3>RealDriveSim → Cityscapes</h3>
+      <div class="map-actions">
         <button class="download-json-btn" data-json-path="data/realdrivesim_to_cityscapes_mapping.json">Download as JSON</button>
       </div>
-      <div style="overflow-x: auto; margin: 20px auto; max-width: 850px;">
-      <table style="margin: 0 auto; border-collapse: collapse; width: 100%; max-width: 800px; font-size: 0.9em; text-align: left; text-align: center; border: 1px solid #ccc;">
-      <thead style="background-color: #f9f9f9;">
+      <div class="table-scroll">
+      <table class="map-table">
+      <thead>
       <tr>
-      <th style="padding: 10px; text-align: center; border: 1px solid #ccc;">RealDriveSim Label ID</th>
-      <th style="padding: 10px; text-align: center; border: 1px solid #ccc;">RealDriveSim Label Name</th>
-      <th style="padding: 10px; text-align: center; border: 1px solid #ccc;">Cityscapes Train ID</th>
-      <th style="padding: 10px; text-align: center; border: 1px solid #ccc;">Cityscapes Label Name</th>
+      <th>RealDriveSim Label ID</th>
+      <th>RealDriveSim Label Name</th>
+      <th>Cityscapes Train ID</th>
+      <th>Cityscapes Label Name</th>
       </tr>
       </thead>
       <tbody>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">20</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OwnCar(EgoCar)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ego vehicle</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">68</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">GuardRail</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">guard rail</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">24</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Road</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">27</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">49</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingSpeed</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">57</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingArrows</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">58</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingBottsDots</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">66</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbRoadLevel)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">11</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">41</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingGap</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">61</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingSpan</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">40</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingOther</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">56</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(ParkingIndicator)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">CrossWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">59</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StopLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">12</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LimitLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">63</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingSpot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">15</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherDriveableSurface</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">48</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingLot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">55</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(Parking)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">28</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SideWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">26</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(Curb)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">54</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbFlat)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">64</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbTop)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">65</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbSide)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">3</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Building</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">2</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">building</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">19</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Overpass/Bridge/Tunnel</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bridge</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">69</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Wall</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">3</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">wall</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">25</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBarriers</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">3</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">wall</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">9</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">4</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">42</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence(Transparent)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">4</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">38</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">VerticalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">5</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">10</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">HorizontalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">5</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">45</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">5</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">33</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficLight</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">6</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">traffic light</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">34</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficSign</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">7</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">traffic sign</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">37</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">44</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Bush)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">50</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(GroundCover)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">52</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Tree)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">51</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Grass)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">8</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">31</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Terrain</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">9</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">terrain</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">29</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Sky</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">10</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sky</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">46</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Powerline</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">10</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sky</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">22</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Pedestrian</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">11</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">person</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">2</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">12</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">rider</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">14</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">12</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">rider</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">18</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherRider</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">12</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">rider</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">103</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Van</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">13</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">car</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">5</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Car</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">13</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">car</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">6</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Caravan/RV</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">caravan</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">36</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Truck</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">14</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">truck</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">104</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ConstructionVehicle(Truck)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">14</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">truck</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">4</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">15</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bus</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">47</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SchoolBus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">15</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bus</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">35</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Train</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">16</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">train</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">23</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Railway</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">rail track</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">13</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">17</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">motorcycle</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">1</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">18</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bicycle</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">32</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TowedObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">trailer</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">0</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Animal</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">17</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherMovable</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">30</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TemporaryConstructionObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">39</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">WheeledSlow</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">53</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Debris</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">60</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ChannelizingDevice</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">dynamic</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">67</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Water</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ground</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">16</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherFixedStructure</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">static</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">21</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingMeter</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">static</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">43</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(Trashcan)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">static</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">62</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(BikeRack)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">static</td></tr>
-      <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Void</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">255</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
+      <tr><td>20</td><td>OwnCar(EgoCar)</td><td>255</td><td>ego vehicle</td></tr>
+      <tr><td>68</td><td>GuardRail</td><td>255</td><td>guard rail</td></tr>
+      <tr><td>24</td><td>Road</td><td>0</td><td>road</td></tr>
+      <tr><td>27</td><td>RoadMarking</td><td>0</td><td>road</td></tr>
+      <tr><td>49</td><td>RoadMarkingSpeed</td><td>0</td><td>road</td></tr>
+      <tr><td>57</td><td>RoadMarkingArrows</td><td>0</td><td>road</td></tr>
+      <tr><td>58</td><td>RoadMarkingBottsDots</td><td>0</td><td>road</td></tr>
+      <tr><td>66</td><td>RoadBoundary(CurbRoadLevel)</td><td>0</td><td>road</td></tr>
+      <tr><td>11</td><td>LaneMarking</td><td>0</td><td>road</td></tr>
+      <tr><td>41</td><td>LaneMarkingGap</td><td>0</td><td>road</td></tr>
+      <tr><td>61</td><td>LaneMarkingSpan</td><td>0</td><td>road</td></tr>
+      <tr><td>40</td><td>LaneMarkingOther</td><td>0</td><td>road</td></tr>
+      <tr><td>56</td><td>LaneMarking(ParkingIndicator)</td><td>0</td><td>road</td></tr>
+      <tr><td>8</td><td>CrossWalk</td><td>0</td><td>road</td></tr>
+      <tr><td>59</td><td>StopLine</td><td>0</td><td>road</td></tr>
+      <tr><td>12</td><td>LimitLine</td><td>0</td><td>road</td></tr>
+      <tr><td>63</td><td>ParkingSpot</td><td>0</td><td>road</td></tr>
+      <tr><td>15</td><td>OtherDriveableSurface</td><td>255</td><td>parking</td></tr>
+      <tr><td>48</td><td>ParkingLot</td><td>255</td><td>parking</td></tr>
+      <tr><td>55</td><td>LaneMarking(Parking)</td><td>255</td><td>parking</td></tr>
+      <tr><td>28</td><td>SideWalk</td><td>1</td><td>sidewalk</td></tr>
+      <tr><td>26</td><td>RoadBoundary(Curb)</td><td>1</td><td>sidewalk</td></tr>
+      <tr><td>54</td><td>RoadBoundary(CurbFlat)</td><td>1</td><td>sidewalk</td></tr>
+      <tr><td>64</td><td>RoadBoundary(CurbTop)</td><td>1</td><td>sidewalk</td></tr>
+      <tr><td>65</td><td>RoadBoundary(CurbSide)</td><td>1</td><td>sidewalk</td></tr>
+      <tr><td>3</td><td>Building</td><td>2</td><td>building</td></tr>
+      <tr><td>19</td><td>Overpass/Bridge/Tunnel</td><td>255</td><td>bridge</td></tr>
+      <tr><td>69</td><td>Wall</td><td>3</td><td>wall</td></tr>
+      <tr><td>25</td><td>RoadBarriers</td><td>3</td><td>wall</td></tr>
+      <tr><td>9</td><td>Fence</td><td>4</td><td>fence</td></tr>
+      <tr><td>42</td><td>Fence(Transparent)</td><td>4</td><td>fence</td></tr>
+      <tr><td>38</td><td>VerticalPole</td><td>5</td><td>pole</td></tr>
+      <tr><td>10</td><td>HorizontalPole</td><td>5</td><td>pole</td></tr>
+      <tr><td>45</td><td>OtherPole</td><td>5</td><td>pole</td></tr>
+      <tr><td>33</td><td>TrafficLight</td><td>6</td><td>traffic light</td></tr>
+      <tr><td>34</td><td>TrafficSign</td><td>7</td><td>traffic sign</td></tr>
+      <tr><td>37</td><td>Vegetation</td><td>8</td><td>vegetation</td></tr>
+      <tr><td>44</td><td>Vegetation(Bush)</td><td>8</td><td>vegetation</td></tr>
+      <tr><td>50</td><td>Vegetation(GroundCover)</td><td>8</td><td>vegetation</td></tr>
+      <tr><td>52</td><td>Vegetation(Tree)</td><td>8</td><td>vegetation</td></tr>
+      <tr><td>51</td><td>Vegetation(Grass)</td><td>8</td><td>vegetation</td></tr>
+      <tr><td>31</td><td>Terrain</td><td>9</td><td>terrain</td></tr>
+      <tr><td>29</td><td>Sky</td><td>10</td><td>sky</td></tr>
+      <tr><td>46</td><td>Powerline</td><td>10</td><td>sky</td></tr>
+      <tr><td>22</td><td>Pedestrian</td><td>11</td><td>person</td></tr>
+      <tr><td>2</td><td>Bicyclist</td><td>12</td><td>rider</td></tr>
+      <tr><td>14</td><td>Motorcyclist</td><td>12</td><td>rider</td></tr>
+      <tr><td>18</td><td>OtherRider</td><td>12</td><td>rider</td></tr>
+      <tr><td>103</td><td>Van</td><td>13</td><td>car</td></tr>
+      <tr><td>5</td><td>Car</td><td>13</td><td>car</td></tr>
+      <tr><td>6</td><td>Caravan/RV</td><td>255</td><td>caravan</td></tr>
+      <tr><td>36</td><td>Truck</td><td>14</td><td>truck</td></tr>
+      <tr><td>104</td><td>ConstructionVehicle(Truck)</td><td>14</td><td>truck</td></tr>
+      <tr><td>4</td><td>Bus</td><td>15</td><td>bus</td></tr>
+      <tr><td>47</td><td>SchoolBus</td><td>15</td><td>bus</td></tr>
+      <tr><td>35</td><td>Train</td><td>16</td><td>train</td></tr>
+      <tr><td>23</td><td>Railway</td><td>255</td><td>rail track</td></tr>
+      <tr><td>13</td><td>Motorcycle</td><td>17</td><td>motorcycle</td></tr>
+      <tr><td>1</td><td>Bicycle</td><td>18</td><td>bicycle</td></tr>
+      <tr><td>32</td><td>TowedObject</td><td>255</td><td>trailer</td></tr>
+      <tr><td>0</td><td>Animal</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>17</td><td>OtherMovable</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>30</td><td>TemporaryConstructionObject</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>39</td><td>WheeledSlow</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>53</td><td>Debris</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>60</td><td>ChannelizingDevice</td><td>255</td><td>dynamic</td></tr>
+      <tr><td>67</td><td>Water</td><td>255</td><td>ground</td></tr>
+      <tr><td>16</td><td>OtherFixedStructure</td><td>255</td><td>static</td></tr>
+      <tr><td>21</td><td>ParkingMeter</td><td>255</td><td>static</td></tr>
+      <tr><td>43</td><td>StaticObject(Trashcan)</td><td>255</td><td>static</td></tr>
+      <tr><td>62</td><td>StaticObject(BikeRack)</td><td>255</td><td>static</td></tr>
+      <tr><td>255</td><td>Void</td><td>255</td><td>unlabeled</td></tr>
       </tbody>
       </table>
       </div>
@@ -1170,151 +1416,167 @@
 
 
       <div id="semantickitti" class="mapping-content" style="display: none;">
-        <h2 style="color: #d1495b; text-align: center;">RealDriveSim → SemanticKITTI</h2>
-        <div style="text-align: center;">
+        <h3>RealDriveSim → SemanticKITTI</h3>
+        <div class="map-actions">
           <button class="download-json-btn" data-json-path="data/realdrivesim_to_semantickitti_mapping.json">Download as JSON</button>
         </div>
-        <div style="overflow-x: auto; margin-top: 20px;">
-          <table style="border-collapse: collapse; width: 90%; max-width: 900px; font-size: 0.9em; border: 1px solid #ccc; margin: auto;">
-            <thead style="background-color: #f9f9f9;">
+        <div class="table-scroll">
+          <table class="map-table">
+            <thead>
               <tr>
-                <th style="padding: 10px; text-align: center; text-align: center; border: 1px solid #ccc;">RealDriveSim Label</th>
-                <th style="padding: 10px; text-align: center; text-align: center; border: 1px solid #ccc;">SemanticKITTI Label</th>
+                <th>RealDriveSim Label</th>
+                <th>SemanticKITTI Label</th>
               </tr>
               </thead>
               <tbody>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Animal</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bicyclist</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicycle(Parked)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bicycle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bicyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">bicyclist</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Building</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">building</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Bus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-vehicle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Car</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">car</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Caravan/RV</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-vehicle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ChannelizingDevice</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ConstructionVehicle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-vehicle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ConstructionVehicle(Truck)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">truck</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">CrossWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Custom</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Debris</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">DiffusionPrimitive</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fence(Transparent)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Fog(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">GuardRail</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">HorizontalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(Parking)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarking(ParkingIndicator)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingGap</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingOther</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LaneMarkingSpan</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">LimitLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcycle</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">motorcyclist</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcycle(Parked)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">motorcycle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Motorcyclist</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">motorcyclist</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Multipath(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherDriveableSurface</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-ground</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherFixedStructure</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherMovable</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OtherRider</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Overpass/Bridge/Tunnel</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">building</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">OwnCar(EgoCar)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Parking Gap</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingLot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingMeter</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ParkingSpot</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">parking</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Pedestrian</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">person</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Powerline</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Railway</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Rain(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Road</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBarriers</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">fence</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(Curb)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbFlat)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbRoadLevel)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbSide)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadBoundary(CurbTop)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarking</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingArrows</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingBottsDots</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">RoadMarkingSpeed</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SchoolBus</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-vehicle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">SideWalk</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">sidewalk</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Sky</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(BikeRack)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StaticObject(Trashcan)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">StopLine</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">road</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TemporaryConstructionObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Terrain</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">terrain</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">ThermalNoise(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TireSplash(Noise)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TowedObject</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficLight</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">traffic-sign</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">TrafficSign</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">traffic-sign</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Train</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">on-rails</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Truck</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">truck</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Van</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">other-vehicle</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Bush)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Grass)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">terrain</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(GroundCover)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">terrain</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(Tree)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">vegetation</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Vegetation(TreeTrunk)</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">trunk</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">VerticalPole</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">pole</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Void</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Wall</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">building</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">Water</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">WheelStopper</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
-              <tr><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">WheeledSlow</td><td style="padding: 8px; text-align: center; border: 1px solid #ccc;">unlabeled</td></tr>
+              <tr><td>Animal</td><td>unlabeled</td></tr>
+              <tr><td>Bicycle</td><td>bicyclist</td></tr>
+              <tr><td>Bicycle(Parked)</td><td>bicycle</td></tr>
+              <tr><td>Bicyclist</td><td>bicyclist</td></tr>
+              <tr><td>Building</td><td>building</td></tr>
+              <tr><td>Bus</td><td>other-vehicle</td></tr>
+              <tr><td>Car</td><td>car</td></tr>
+              <tr><td>Caravan/RV</td><td>other-vehicle</td></tr>
+              <tr><td>ChannelizingDevice</td><td>unlabeled</td></tr>
+              <tr><td>ConstructionVehicle</td><td>other-vehicle</td></tr>
+              <tr><td>ConstructionVehicle(Truck)</td><td>truck</td></tr>
+              <tr><td>CrossWalk</td><td>road</td></tr>
+              <tr><td>Custom</td><td>unlabeled</td></tr>
+              <tr><td>Debris</td><td>unlabeled</td></tr>
+              <tr><td>DiffusionPrimitive</td><td>unlabeled</td></tr>
+              <tr><td>Fence</td><td>fence</td></tr>
+              <tr><td>Fence(Transparent)</td><td>fence</td></tr>
+              <tr><td>Fog(Noise)</td><td>unlabeled</td></tr>
+              <tr><td>GuardRail</td><td>fence</td></tr>
+              <tr><td>HorizontalPole</td><td>pole</td></tr>
+              <tr><td>LaneMarking</td><td>road</td></tr>
+              <tr><td>LaneMarking(Parking)</td><td>parking</td></tr>
+              <tr><td>LaneMarking(ParkingIndicator)</td><td>parking</td></tr>
+              <tr><td>LaneMarkingGap</td><td>road</td></tr>
+              <tr><td>LaneMarkingOther</td><td>road</td></tr>
+              <tr><td>LaneMarkingSpan</td><td>road</td></tr>
+              <tr><td>LimitLine</td><td>road</td></tr>
+              <tr><td>Motorcycle</td><td>motorcyclist</td></tr>
+              <tr><td>Motorcycle(Parked)</td><td>motorcycle</td></tr>
+              <tr><td>Motorcyclist</td><td>motorcyclist</td></tr>
+              <tr><td>Multipath(Noise)</td><td>unlabeled</td></tr>
+              <tr><td>OtherDriveableSurface</td><td>other-ground</td></tr>
+              <tr><td>OtherFixedStructure</td><td>unlabeled</td></tr>
+              <tr><td>OtherMovable</td><td>unlabeled</td></tr>
+              <tr><td>OtherPole</td><td>pole</td></tr>
+              <tr><td>OtherRider</td><td>unlabeled</td></tr>
+              <tr><td>Overpass/Bridge/Tunnel</td><td>building</td></tr>
+              <tr><td>OwnCar(EgoCar)</td><td>unlabeled</td></tr>
+              <tr><td>Parking Gap</td><td>parking</td></tr>
+              <tr><td>ParkingLot</td><td>parking</td></tr>
+              <tr><td>ParkingMeter</td><td>unlabeled</td></tr>
+              <tr><td>ParkingSpot</td><td>parking</td></tr>
+              <tr><td>Pedestrian</td><td>person</td></tr>
+              <tr><td>Powerline</td><td>unlabeled</td></tr>
+              <tr><td>Railway</td><td>unlabeled</td></tr>
+              <tr><td>Rain(Noise)</td><td>unlabeled</td></tr>
+              <tr><td>Road</td><td>road</td></tr>
+              <tr><td>RoadBarriers</td><td>fence</td></tr>
+              <tr><td>RoadBoundary(Curb)</td><td>sidewalk</td></tr>
+              <tr><td>RoadBoundary(CurbFlat)</td><td>road</td></tr>
+              <tr><td>RoadBoundary(CurbRoadLevel)</td><td>road</td></tr>
+              <tr><td>RoadBoundary(CurbSide)</td><td>sidewalk</td></tr>
+              <tr><td>RoadBoundary(CurbTop)</td><td>sidewalk</td></tr>
+              <tr><td>RoadMarking</td><td>road</td></tr>
+              <tr><td>RoadMarkingArrows</td><td>road</td></tr>
+              <tr><td>RoadMarkingBottsDots</td><td>road</td></tr>
+              <tr><td>RoadMarkingSpeed</td><td>road</td></tr>
+              <tr><td>SchoolBus</td><td>other-vehicle</td></tr>
+              <tr><td>SideWalk</td><td>sidewalk</td></tr>
+              <tr><td>Sky</td><td>unlabeled</td></tr>
+              <tr><td>StaticObject(BikeRack)</td><td>unlabeled</td></tr>
+              <tr><td>StaticObject(Trashcan)</td><td>unlabeled</td></tr>
+              <tr><td>StopLine</td><td>road</td></tr>
+              <tr><td>TemporaryConstructionObject</td><td>unlabeled</td></tr>
+              <tr><td>Terrain</td><td>terrain</td></tr>
+              <tr><td>ThermalNoise(Noise)</td><td>unlabeled</td></tr>
+              <tr><td>TireSplash(Noise)</td><td>unlabeled</td></tr>
+              <tr><td>TowedObject</td><td>unlabeled</td></tr>
+              <tr><td>TrafficLight</td><td>traffic-sign</td></tr>
+              <tr><td>TrafficSign</td><td>traffic-sign</td></tr>
+              <tr><td>Train</td><td>on-rails</td></tr>
+              <tr><td>Truck</td><td>truck</td></tr>
+              <tr><td>Van</td><td>other-vehicle</td></tr>
+              <tr><td>Vegetation</td><td>vegetation</td></tr>
+              <tr><td>Vegetation(Bush)</td><td>vegetation</td></tr>
+              <tr><td>Vegetation(Grass)</td><td>terrain</td></tr>
+              <tr><td>Vegetation(GroundCover)</td><td>terrain</td></tr>
+              <tr><td>Vegetation(Tree)</td><td>vegetation</td></tr>
+              <tr><td>Vegetation(TreeTrunk)</td><td>trunk</td></tr>
+              <tr><td>VerticalPole</td><td>pole</td></tr>
+              <tr><td>Void</td><td>unlabeled</td></tr>
+              <tr><td>Wall</td><td>building</td></tr>
+              <tr><td>Water</td><td>unlabeled</td></tr>
+              <tr><td>WheelStopper</td><td>unlabeled</td></tr>
+              <tr><td>WheeledSlow</td><td>unlabeled</td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
-      
-      
+      </div>
 
-<div style="border-left: 4px solid #d1495b; background-color: #fff7f7; padding: 16px 20px; margin-top: 40px; margin-bottom: 20px; font-size: 1em; color: #333; border-radius: 6px; text-align: justify;">
-  <p style="margin: 10px 0 0;">
-    <strong>Note 1:</strong> The experiments in our paper were conducted using a combined dataset consisting of  
-    <strong>Normal Weather – Sampled Dataset</strong>, <strong>Adverse Weather [Batch 1]</strong>, and <strong>Adverse Weather [Batch 2]</strong>.  
-    If the full Normal Weather dataset is too large for your needs, we recommend using the same sampled version as used in our experiments.
+<h3 class="subhead" id="notes">Notes</h3>
+<aside class="dataset-notes" aria-labelledby="notes">
+  <p>
+    <strong>Note 1:</strong> The experiments in our paper used a combination of
+    <strong>Normal Weather – Sampled</strong>, <strong>Adverse Weather [Batch 1]</strong>, and <strong>Adverse Weather [Batch 2]</strong>.
+    If the full Normal Weather dataset is too large for your needs, we recommend using the sampled version.
   </p>
-  <p style="margin: 10px 0 0;">
+  <p>
     <strong>Note 2:</strong> Compared to the dataset used in the paper, we have added one additional sequence each to Adverse Weather Batch 1 and Batch 2.
   </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 3:</strong> PD-SDK is no longer available or needed; the mappings above include all classes and IDs, so please use them directly.
+  <p>
+    <strong>Note 3:</strong> PD-SDK is no longer available or needed. The mappings above include all classes and IDs, so please use them directly.
   </p>
-  <p style="margin: 10px 0 0;">
-    <strong>Note 4:</strong> Per-frame global sensor poses are provided in the Scene Metadata archive. For each image or point-cloud datum, <code>pose.translation</code> gives the global translation and <code>pose.rotation</code> gives the quaternion rotation (<code>qw</code>, <code>qx</code>, <code>qy</code>, <code>qz</code>). Combine these with the corresponding calibration extrinsics to obtain ego-vehicle poses. The 2D and 3D motion-vector files provide optical flow and scene flow; they do not contain separate ego-pose fields.
+  <p>
+    <strong>Note 4:</strong> Per-frame global sensor poses are provided in the Scene Metadata archive. For each image or point-cloud datum, <code>pose.translation</code> gives the global translation and <code>pose.rotation</code> gives the quaternion rotation (<code>qw</code>, <code>qx</code>, <code>qy</code>, <code>qz</code>). Combine these with the corresponding calibration extrinsics to obtain ego-vehicle poses. The 2D and 3D motion-vector files provide optical flow and scene flow. They do not contain separate ego-pose fields.
   </p>
-</div>
-    </div>
-  </div>  <!-- end of all tab-content sections -->
+</aside>
+    </section>
 
-    <footer class="site-footer">
+    <section class="section wrap" id="citation">
+      <div class="section-head">
+        <p class="kicker">Citation</p>
+        <h2>BibTeX</h2>
+        <p class="lead">If you use RealDriveSim in your research, please cite our paper.</p>
+      </div>
+      <div class="cite">
+        <div class="cite-bar">
+          <span>realdrivesim.bib</span>
+          <div>
+            <button class="btn" type="button" id="copy-bib">Copy</button>
+            <a class="btn" href="data/rds.bib" download="realdrivesim.bib">Download .bib</a>
+          </div>
+        </div>
+        <pre id="bibtex">@inproceedings{jadon2025realdrivesim,
+  title={Realdrivesim: A realistic multi-modal multi-task synthetic dataset for autonomous driving},
+  author={Jadon, Arpit and Wang, Haoran and Thomas, Phillip and Stanley, Michael and Cibik, S Nathaniel and Laurat, Rachel and Maher, Omar and Hoyer, Lukas and Unal, Ozan and Dai, Dengxin},
+  booktitle={2025 IEEE Intelligent Vehicles Symposium (IV)},
+  pages={316--323},
+  year={2025},
+  organization={IEEE}
+}</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p><strong>Contact:</strong> <a href="mailto:arpit.jadon@dlr.de">arpit.jadon@dlr.de</a></p>
       <p>
-        <strong>Contact:</strong>
-        <a href="mailto:arpit.jadon@dlr.de">arpit.jadon@dlr.de</a>
+        <a rel="license noopener" href="https://creativecommons.org/licenses/by/4.0/" target="_blank">Licensed under <abbr title="Creative Commons Attribution 4.0 International">CC BY 4.0</abbr></a>
       </p>
-      <p>
-        <a rel="license" href="https://creativecommons.org/licenses/by/4.0/">
-          <img
-            class="license-badge"
-            src="https://i.creativecommons.org/l/by/4.0/88x31.png"
-            alt="CC BY 4.0 badge" />
-          Licensed under <abbr title="Creative Commons Attribution 4.0 International">CC BY 4.0</abbr>
-        </a>
-      </p>
-      <!-- <p class="meta">
-        <a href="/LICENSE" title="Full license text">View full license</a>
-      </p> -->
-    </footer>
-    
+    </div>
+  </footer>
+
 <script>
-  const MAPPINGS_DATA = {
+    const MAPPINGS_DATA = {
     'realdrivesim_mapping.json': {
       "Animal": 0,
       "Bicycle": 1,
@@ -1858,14 +2120,12 @@
   };
 
   function openTab(tabId) {
-    const buttons = document.querySelectorAll('.tab-button');
-    const contents = document.querySelectorAll('.tab-content');
-  
-    buttons.forEach(btn => btn.classList.remove('active'));
-    contents.forEach(ct => ct.classList.remove('active'));
-  
-    document.querySelector(`.tab-button[onclick="openTab('${tabId}')"]`).classList.add('active');
-    document.getElementById(tabId).classList.add('active');
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      const on = btn.dataset.tab === tabId;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('.tab-content').forEach(ct => ct.classList.toggle('active', ct.id === tabId));
   }
 
   function openMapping(evt, mappingName) {
@@ -1873,17 +2133,92 @@
     for (let i = 0; i < tabs.length; i++) {
       tabs[i].style.display = "none";
     }
-  
+
     const buttons = document.getElementsByClassName("map-tab");
     for (let i = 0; i < buttons.length; i++) {
       buttons[i].classList.remove("active");
     }
-  
+
     document.getElementById(mappingName).style.display = "block";
     evt.currentTarget.classList.add("active");
   }
 
   document.addEventListener('DOMContentLoaded', function() {
+    // Tabs
+    document.querySelectorAll('.tab-button').forEach(btn => {
+      btn.addEventListener('click', () => openTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-open-tab]').forEach(link => {
+      link.addEventListener('click', () => openTab(link.dataset.openTab));
+    });
+    // Old deep links (#downloads, #mapping, #mappings) still land on the right tab.
+    const legacy = { '#downloads': 'downloads', '#mapping': 'mapping', '#mappings': 'mapping' }[location.hash];
+    if (legacy) {
+      openTab(legacy);
+      document.getElementById('data').scrollIntoView();
+    }
+
+    // Label filter
+    const filter = document.getElementById('map-filter');
+    filter.addEventListener('input', () => {
+      const q = filter.value.trim().toLowerCase();
+      document.querySelectorAll('.mapping-content').forEach(panel => {
+        let shown = 0;
+        panel.querySelectorAll('tbody tr').forEach(row => {
+          const match = !q || row.textContent.toLowerCase().includes(q);
+          row.hidden = !match;
+          if (match) shown++;
+        });
+        let empty = panel.querySelector('.map-empty');
+        if (!shown && !empty) {
+          empty = document.createElement('p');
+          empty.className = 'map-empty';
+          empty.textContent = 'No labels match this filter.';
+          panel.appendChild(empty);
+        }
+        if (empty) empty.hidden = shown > 0;
+      });
+    });
+
+    // Background video pause/play
+    const video = document.getElementById('hero-video');
+    const toggle = document.getElementById('video-toggle');
+    const icons = {
+      pause: '<path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z"/>',
+      play: '<path d="M3 1l9 6-9 6z"/>'
+    };
+    function syncToggle() {
+      const paused = video.paused;
+      toggle.querySelector('svg').innerHTML = paused ? icons.play : icons.pause;
+      toggle.setAttribute('aria-label', paused ? 'Play background video' : 'Pause background video');
+      toggle.setAttribute('aria-pressed', paused ? 'true' : 'false');
+    }
+    toggle.addEventListener('click', () => { video.paused ? video.play() : video.pause(); });
+    video.addEventListener('play', syncToggle);
+    video.addEventListener('pause', syncToggle);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) video.pause();
+    syncToggle();
+
+    // Copy BibTeX
+    const copyBtn = document.getElementById('copy-bib');
+    copyBtn.addEventListener('click', async () => {
+      const text = document.getElementById('bibtex').textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (err) {
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('bibtex'));
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand('copy');
+        sel.removeAllRanges();
+      }
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+    });
+
+    // Label mapping JSON downloads
     const downloadButtons = document.querySelectorAll('.download-json-btn');
 
     function handleDownloadClick(event) {

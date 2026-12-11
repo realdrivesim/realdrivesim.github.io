@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <clipPath id="car">
+      <path d="M22 14h20l7 16H15Z"/>
+      <rect x="7" y="28" width="50" height="20" rx="7"/>
+      <rect x="11" y="46" width="11" height="9" rx="2.500"/>
+      <rect x="42" y="46" width="11" height="9" rx="2.500"/>
+    </clipPath>
+    <clipPath id="lh"><rect width="32" height="64"/></clipPath>
+    <clipPath id="rh"><rect x="32" width="32" height="64"/></clipPath>
+    <pattern id="dots" x="32" y="13" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.500" cy="2.500" r="2.100" fill="#c5ff4a"/></pattern>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#0a0e14"/>
+  <!-- Left: solid "camera" car. Right: the same car as a LiDAR point cloud. -->
+  <g clip-path="url(#car)">
+    <rect width="32" height="64" fill="#ffffff"/>
+    <rect x="32" width="32" height="64" fill="url(#dots)"/>
+  </g>
+  <path d="M24.500 18.500H32V28H20.300Z" fill="#0a0e14"/>
+  <circle cx="17.500" cy="38" r="3.400" fill="#0a0e14"/>
+  <circle cx="46.500" cy="38" r="4.200" fill="#0a0e14"/>
+  <circle cx="46.500" cy="38" r="3.100" fill="#c5ff4a"/>
+</svg>
